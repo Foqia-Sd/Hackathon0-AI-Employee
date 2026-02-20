@@ -1,0 +1,31 @@
+{
+  "vault": {
+    "root_directory": "./vault",
+    "directories": {
+      "inbox": "./vault/Inbox",
+      "needs_action": "./vault/Needs_Action",
+      "done": "./vault/Done",
+      "plans": "./vault/Plans",
+      "approvals": "./vault/Approvals"
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "file": "./logs/app.log"
+  },
+  "watchers": {
+    "polling_interval": 30,
+    "gmail_enabled": false,
+    "linkedin_enabled": false
+  },
+  "approval_workflow": {
+    "require_approval": true,
+    "auto_approve_low_risk": false,
+    "approval_deadline_hours": 24
+  },
+  "mcp_servers": {
+    "gmail_connector": null,
+    "linkedin_connector": null
+  }
+}

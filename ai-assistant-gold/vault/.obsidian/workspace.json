@@ -1,0 +1,215 @@
+{
+  "main": {
+    "id": "dd7e9a6b92a8e647",
+    "type": "split",
+    "children": [
+      {
+        "id": "c212246489e8176f",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "590373dcc8381529",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "8ad16ecdc2e027bb",
+    "type": "split",
+    "children": [
+      {
+        "id": "86f6424139ba7b67",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "85030d575ac27051",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "1ce53c53265c61b0",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "dc07ee688ce6e669",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 239.5
+  },
+  "right": {
+    "id": "57adb7b8fe6a53f9",
+    "type": "split",
+    "children": [
+      {
+        "id": "21944ab03ca4d727",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "06fc0e2012961044",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Dashboard.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Dashboard"
+            }
+          },
+          {
+            "id": "ae95bff455debe8d",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Dashboard.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Dashboard"
+            }
+          },
+          {
+            "id": "7d82fe0da8e89dec",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "4e9b3989d1b0b828",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "f71e072d109a4368",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Dashboard.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Dashboard"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "85030d575ac27051",
+  "lastOpenFiles": [
+    "Approvals/test-task.txt",
+    "Plans/test_linkedin_watcher.py.eml.plan.md",
+    "Plans/test_gmail_watcher.py.eml.plan.md",
+    "Needs_Action/test_linkedin_watcher.py.eml",
+    "Needs_Action/test_gmail_watcher.py.eml",
+    "Approvals/test-task.txt.approval",
+    "Approvals/test-task.approval",
+    "Plans/test-task.txt.plan.md",
+    "Done/test-task.txt",
+    "Dashboard.md",
+    "Needs_Action/test-task.txt",
+    "Inbox/test-task.txt",
+    "Approvals/test_item.eml.approval",
+    "Inbox/test_linkedin_watcher.py.eml",
+    "Inbox/test_gmail_watcher.py.eml",
+    "Plans/test.md.plan.md",
+    "Needs_Action/test.md",
+    "Inbox/test.md",
+    "Done/cb724b13-6d05-4579-aaf4-8a81f0bf4029.md",
+    "Plans/c2036b4b-25bf-4682-96ce-211ce96ec0d4.json.plan.md",
+    "Plans/a4ea0a47-f7fa-4f29-b96b-3b0b49860941.md",
+    "Plans/52453793-448d-4b8f-8e22-b1a3c35b64bd.md.plan.md",
+    "Plans/52453793-448d-4b8f-8e22-b1a3c35b64bd.json.plan.md",
+    "Plans/0e85ce84-9248-4d0d-bb37-4ed27db8cbe7.json.plan.md",
+    "Needs_Action/52453793-448d-4b8f-8e22-b1a3c35b64bd.md",
+    "Inbox/52453793-448d-4b8f-8e22-b1a3c35b64bd.md",
+    "Inbox/4aa53119-46de-42e7-b7dd-da45b7a6ccc7.md",
+    "Inbox/0e85ce84-9248-4d0d-bb37-4ed27db8cbe7.md",
+    "Inbox/linkedin_post.md.md",
+    "Untitled.md"
+  ]
+}
