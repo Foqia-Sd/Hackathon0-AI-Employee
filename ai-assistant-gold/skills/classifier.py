@@ -1,12 +1,25 @@
 """
-Classifier skill with category determination logic for the Silver-tier Functional AI Assistant
+Classifier skill with category determination logic for the Gold-tier AI Assistant
 """
 
 import re
+import sys
 from typing import Dict, List, Tuple
 from enum import Enum
+from pathlib import Path
 
-from ..models import Item, CategoryType
+# Support running from root directory
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from models import Item
+
+# CategoryType fallback
+try:
+    from src.ai_assistant_silver.models.item import CategoryType
+except ImportError:
+    CategoryType = str
 
 
 class ClassificationConfidence(Enum):

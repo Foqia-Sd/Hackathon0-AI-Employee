@@ -1,102 +1,232 @@
 """
-Facebook watcher — polls Facebook Page for new comments, messages, and mentions.
-Deposits items into vault/Inbox/ with source: facebook.
+Facebook Watcher for Gold-tier AI Assistant
+Monitors Facebook Page for new posts, comments, and engagement.
 """
 
-from datetime import datetime
-from typing import Any, Dict, List
+import json
+import sys
+from datetime import datetime, timedelta
+from typing import Dict, List, Any, Optional
 from pathlib import Path
 
-from .base_watcher import BaseWatcher, WatchResult
-from ..models import Item
-from ..vault_manager import VaultManager
+# Support running from root directory
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from watchers.base_watcher import BaseWatcher, WatchResult
+from vault_manager import VaultManager
+from models import Item
 
 
 class FacebookWatcher(BaseWatcher):
     """
-    Watcher that monitors a Facebook Page for new activity.
-    Uses the FacebookConnector MCP for API calls.
-    Supports mock mode when no credentials are configured.
+    Facebook watcher that polls Facebook Graph API for page activity
+    including new posts, comments, and engagement metrics.
     """
 
     def __init__(self, vault_manager: VaultManager, config: Dict[str, Any]):
         super().__init__("FacebookWatcher", vault_manager, config)
 
-        # Import connector lazily to avoid circular imports
-        from ..mcp.facebook_connector import FacebookConnector
-        self.connector = FacebookConnector(config)
-
-        # Track seen post IDs to avoid duplicates
-        self._seen_ids: set = set()
+        # Facebook-specific configuration
+        self.page_access_token = config.get('page_access_token', '')
+        self.page_id = config.get('page_id', '')
+        self.mock_mode = config.get('mock_mode', True) or not self.page_access_token
+        self.poll_interval = config.get('poll_interval', 300)  # 5 minutes default
+        self.hours_back = config.get('hours_back', 24)  # How many hours back to look
 
     def _perform_watch(self) -> WatchResult:
-        """Poll Facebook for new posts and comments."""
+        """
+        Perform a single watch operation to check for Facebook activity.
+
+        Returns:
+            WatchResult containing success status, items found, and metadata
+        """
         try:
-            posts = self.connector.get_recent_posts(limit=10)
-            new_items: List[Item] = []
+            # Import connector
+            from mcp.facebook_connector import FacebookConnector
+            connector = FacebookConnector({
+                'page_access_token': self.page_access_token,
+                'page_id': self.page_id,
+                'mock_mode': self.mock_mode,
+            })
 
-            for post in posts:
-                post_id = post.get("id", "")
-                if post_id in self._seen_ids:
-                    continue
+            # Get recent posts
+            recent_posts = connector.get_recent_posts(limit=10)
 
-                self._seen_ids.add(post_id)
+            # Get page insights
+            insights = connector.get_page_insights()
+
+            # Convert posts to items
+            items = []
+            for post in recent_posts:
                 item = self._convert_post_to_item(post)
                 if item:
-                    new_items.append(item)
+                    items.append(item)
+
+            # Create insights summary item
+            if insights:
+                insights_item = self._create_insights_item(insights)
+                if insights_item:
+                    items.append(insights_item)
 
             return WatchResult(
                 success=True,
-                items=new_items,
-                message=f"Found {len(new_items)} new Facebook posts",
-                metadata={"posts_checked": len(posts), "new_items": len(new_items)},
+                items=items,
+                message=f"Found {len(items)} Facebook items",
+                metadata={
+                    'posts_found': len(recent_posts),
+                    'items_created': len(items),
+                    'mock_mode': self.mock_mode,
+                }
             )
 
         except Exception as e:
             return WatchResult(
                 success=False,
                 items=[],
-                message=f"FacebookWatcher error: {str(e)}",
+                message=f"Error watching Facebook: {str(e)}",
+                metadata={'error': str(e)}
             )
 
-    def _convert_post_to_item(self, post: Dict[str, Any]):
-        """Convert a Facebook post dict to a vault Item."""
+    def _convert_post_to_item(self, post: Dict[str, Any]) -> Optional[Item]:
+        """
+        Convert a Facebook post to an Item.
+
+        Args:
+            post: Facebook post data
+
+        Returns:
+            Item object or None if conversion fails
+        """
         try:
-            message = post.get("message", "No message")
-            post_id = post.get("id", "unknown")
-            created = post.get("created_time", datetime.now().isoformat())
-            likes = post.get("likes", {}).get("summary", {}).get("total_count", 0)
-            comments = post.get("comments", {}).get("summary", {}).get("total_count", 0)
+            post_id = post.get('id', 'unknown')
+            message = post.get('message', '')
+            created_time = post.get('created_time', '')
+            
+            # Get engagement metrics
+            likes = post.get('likes', {}).get('summary', {}).get('total_count', 0)
+            comments = post.get('comments', {}).get('summary', {}).get('total_count', 0)
 
-            content = (
-                f"Platform: Facebook\n"
-                f"Post ID: {post_id}\n"
-                f"Created: {created}\n"
-                f"Likes: {likes} | Comments: {comments}\n\n"
-                f"{message}"
-            )
+            # Create content
+            content = f"Facebook Post\n\nMessage: {message}\n\nEngagement:\n- Likes: {likes}\n- Comments: {comments}"
 
-            return Item(
+            # Create metadata
+            metadata = {
+                'facebook_post_id': str(post_id),
+                'facebook_created_time': str(created_time),
+                'facebook_likes': str(likes),
+                'facebook_comments': str(comments),
+                'source_type': 'facebook',
+                'post_type': 'status',
+                'mock_mode': str(self.mock_mode),
+            }
+
+            # Create item
+            item = Item(
                 content=content,
                 source=f"facebook:{post_id}",
-                metadata={
-                    "facebook_post_id": post_id,
-                    "created_time": created,
-                    "likes": likes,
-                    "comments": comments,
-                    "source_type": "facebook",
-                    "mock": post.get("mock", False),
-                },
-                tags=["facebook", "social_media", "business"],
+                metadata=metadata,
+                tags=['facebook', 'social_media', 'post']
             )
+
+            return item
+
         except Exception as e:
-            print(f"[FacebookWatcher] Error converting post: {e}")
+            print(f"Error converting Facebook post to item: {str(e)}")
             return None
 
+    def _create_insights_item(self, insights: Dict[str, Any]) -> Optional[Item]:
+        """
+        Create an Item from Facebook Page Insights.
 
+        Args:
+            insights: Facebook Page Insights data
+
+        Returns:
+            Item object or None if conversion fails
+        """
+        try:
+            # Create content
+            content = f"""Facebook Page Insights Summary
+
+Metrics:
+- Followers: {insights.get('followers', 'N/A')}
+- Weekly Page Views: {insights.get('page_views_week', 'N/A')}
+- Weekly Post Reach: {insights.get('post_reach_week', 'N/A')}
+- Engagement Rate: {insights.get('engagement_rate', 'N/A')}
+"""
+
+            # Create metadata
+            metadata = {
+                'facebook_page_id': str(insights.get('page_id', self.page_id)),
+                'source_type': 'facebook',
+                'item_type': 'insights',
+                'mock_mode': str(insights.get('mock', self.mock_mode)),
+            }
+
+            # Create item
+            item = Item(
+                content=content,
+                source=f"facebook:insights:{datetime.now().isoformat()}",
+                metadata=metadata,
+                tags=['facebook', 'social_media', 'insights']
+            )
+
+            return item
+
+        except Exception as e:
+            print(f"Error creating insights item: {str(e)}")
+            return None
+
+    def get_status(self) -> Dict[str, Any]:
+        """
+        Get the current status of the Facebook watcher.
+
+        Returns:
+            Dictionary with status information
+        """
+        status = super().get_status()
+        status.update({
+            'page_id': self.page_id,
+            'mock_mode': self.mock_mode,
+            'hours_back': self.hours_back,
+        })
+        return status
+
+
+# Example usage and testing
 if __name__ == "__main__":
-    vault = VaultManager(Path("./vault"))
-    config = {"page_access_token": "", "page_id": "", "mock_mode": True, "poll_interval": 300}
-    watcher = FacebookWatcher(vault, config)
+    from ..vault_manager import VaultManager
+
+    # Create a vault manager instance
+    vault_path = Path("./vault")
+    vault_mgr = VaultManager(vault_path)
+
+    # Example configuration
+    config = {
+        'page_access_token': '',  # Set your Facebook Page Access Token
+        'page_id': '',  # Set your Facebook Page ID
+        'mock_mode': True,  # Set to False for real API calls
+        'poll_interval': 300,  # Poll every 5 minutes
+        'hours_back': 24,
+    }
+
+    # Create the Facebook watcher
+    watcher = FacebookWatcher(vault_mgr, config)
+
+    print("Facebook Watcher initialized.")
+    print(f"Mock mode: {watcher.mock_mode}")
+    print("To use this watcher in production:")
+    print("1. Create a Facebook Business account")
+    print("2. Generate a Page Access Token with required permissions")
+    print("3. Set page_access_token and page_id in config")
+    print("4. Set mock_mode to False")
+
+    # Test a single watch operation
     result = watcher.watch_once()
-    print(f"Result: {result.message} | Items: {len(result.items)}")
+    print(f"\nWatch result: {result.message}")
+    print(f"Items found: {len(result.items)}")
+
+    for item in result.items:
+        print(f"  - {item.source}: {item.content[:100]}...")

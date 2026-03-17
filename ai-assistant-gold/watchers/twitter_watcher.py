@@ -3,13 +3,19 @@ Twitter/X watcher — polls for new mentions and timeline activity.
 Deposits items into vault/Inbox/ with source: twitter.
 """
 
+import sys
 from datetime import datetime
 from typing import Any, Dict, List
 from pathlib import Path
 
-from .base_watcher import BaseWatcher, WatchResult
-from ..models import Item
-from ..vault_manager import VaultManager
+# Support running from root directory
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from watchers.base_watcher import BaseWatcher, WatchResult
+from vault_manager import VaultManager
+from models import Item
 
 
 class TwitterWatcher(BaseWatcher):
@@ -22,7 +28,7 @@ class TwitterWatcher(BaseWatcher):
     def __init__(self, vault_manager: VaultManager, config: Dict[str, Any]):
         super().__init__("TwitterWatcher", vault_manager, config)
 
-        from ..mcp.twitter_connector import TwitterConnector
+        from mcp.twitter_connector import TwitterConnector
         self.connector = TwitterConnector(config)
 
         self.user_id = config.get("user_id", "mock_user")
@@ -94,18 +100,23 @@ class TwitterWatcher(BaseWatcher):
                 f"{text}"
             )
 
+            # Convert all metadata values to strings for Pydantic validation
+            metadata = {
+                "twitter_tweet_id": str(tweet_id),
+                "tweet_type": str(tweet_type),
+                "author_id": str(author_id),
+                "created_at": str(created_at),
+                "source_type": "twitter",
+                "mock": str(tweet.get("mock", False)),
+            }
+            # Convert metrics dict to string representation
+            if metrics:
+                metadata["metrics"] = str(metrics)
+
             return Item(
                 content=content,
                 source=f"twitter:{tweet_id}",
-                metadata={
-                    "twitter_tweet_id": tweet_id,
-                    "tweet_type": tweet_type,
-                    "author_id": author_id,
-                    "created_at": created_at,
-                    "metrics": metrics,
-                    "source_type": "twitter",
-                    "mock": tweet.get("mock", False),
-                },
+                metadata=metadata,
                 tags=["twitter", "social_media", "business"],
             )
         except Exception as e:

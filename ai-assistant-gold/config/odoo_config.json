@@ -1,0 +1,19 @@
+{
+  "url": "http://localhost:8069",
+  "db": "odoo",
+  "username": "admin",
+  "password": "admin",
+  "mock_mode": true,
+  "description": "Odoo 19 Community Edition configuration",
+  "connection": {
+    "timeout": 30,
+    "retry_attempts": 3,
+    "retry_delay": 2
+  },
+  "features": {
+    "invoices": true,
+    "account_balances": true,
+    "financial_reports": true,
+    "create_invoice": true
+  }
+}

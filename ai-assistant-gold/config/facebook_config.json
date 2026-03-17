@@ -1,0 +1,17 @@
+{
+  "page_access_token": "EAAW9zpLvHf4BQ3vqqeGzoN7jImcWR3oToSvToUjvhd2GZBbCS4ZACCTtLZBG5EXxTG9a047tpIPJhwpHIdINHSI6vnRwgPl8zd4fLchn0HxwKo39wI8erMqW2d8I5e9OZAAMVPlUoOhPNQ81amn43VENZAVBwZBRsbekzNLjZCXTLQ7nPVwZAOILKijiZCcClpxsCqxcyid5FZBrDWRVMkkZAP7QTNfRoPZBVum2ApNN7GEsc5eirt2wFyB8ZCgVHvutHC6twvc0RCeT1nVMGUrqbgEQnmfGTnJNSd8g3H1mZBJ7zaZAgfplqPjoZC8UMZBMmMokZAPFfNFlP807pphZCah",
+  "page_id": "1616069809610238",
+  "mock_mode": false,
+  "description": "Facebook Graph API v19.0 configuration - PRODUCTION",
+  "api_version": "v19.0",
+  "permissions": [
+    "pages_manage_posts",
+    "pages_read_engagement",
+    "pages_show_list"
+  ],
+  "features": {
+    "post_to_page": true,
+    "read_insights": true,
+    "get_recent_posts": true
+  }
+}

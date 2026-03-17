@@ -3,13 +3,19 @@ Instagram watcher — polls Instagram Business account for new media and mention
 Deposits items into vault/Inbox/ with source: instagram.
 """
 
+import sys
 from datetime import datetime
 from typing import Any, Dict, List
 from pathlib import Path
 
-from .base_watcher import BaseWatcher, WatchResult
-from ..models import Item
-from ..vault_manager import VaultManager
+# Support running from root directory
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from watchers.base_watcher import BaseWatcher, WatchResult
+from vault_manager import VaultManager
+from models import Item
 
 
 class InstagramWatcher(BaseWatcher):
@@ -22,7 +28,7 @@ class InstagramWatcher(BaseWatcher):
     def __init__(self, vault_manager: VaultManager, config: Dict[str, Any]):
         super().__init__("InstagramWatcher", vault_manager, config)
 
-        from ..mcp.instagram_connector import InstagramConnector
+        from mcp.instagram_connector import InstagramConnector
         self.connector = InstagramConnector(config)
 
         # Track seen media IDs to avoid duplicates
@@ -81,13 +87,13 @@ class InstagramWatcher(BaseWatcher):
                 content=content,
                 source=f"instagram:{media_id}",
                 metadata={
-                    "instagram_media_id": media_id,
-                    "media_type": media_type,
-                    "timestamp": timestamp,
-                    "likes": likes,
-                    "comments": comments,
+                    "instagram_media_id": str(media_id),
+                    "media_type": str(media_type),
+                    "timestamp": str(timestamp),
+                    "likes": str(likes),
+                    "comments": str(comments),
                     "source_type": "instagram",
-                    "mock": media.get("mock", False),
+                    "mock": str(media.get("mock", False)),
                 },
                 tags=["instagram", "social_media", "business"],
             )

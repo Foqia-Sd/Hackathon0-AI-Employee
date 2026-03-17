@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # Odoo 19 Community Edition
+  odoo:
+    image: odoo:19.0
+    container_name: ai-assistant-odoo
+    depends_on:
+      - postgres
+    ports:
+      - "8069:8069"
+    environment:
+      - HOST=postgres
+      - PORT=5432
+      - USER=odoo
+      - PASSWORD=odoo_password
+      - DB_FILTER=^odoo$
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+      - ./odoo/addons:/mnt/extra-addons
+      - ./odoo/logs:/var/log/odoo
+    restart: unless-stopped
+    networks:
+      - odoo-network
+
+  # PostgreSQL Database for Odoo
+  postgres:
+    image: postgres:15
+    container_name: ai-assistant-postgres
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - odoo-network
+
+networks:
+  odoo-network:
+    driver: bridge
+
+volumes:
+  odoo-web-data:
+    driver: local
+  postgres-data:
+    driver: local

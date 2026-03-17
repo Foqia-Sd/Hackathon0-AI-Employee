@@ -1,0 +1,30 @@
+{
+  "api_key": "",
+  "api_secret": "",
+  "access_token": "",
+  "access_token_secret": "",
+  "bearer_token": "",
+  "mock_mode": true,
+  "description": "Twitter/X API v2 configuration",
+  "api_version": "2",
+  "permissions": [
+    "tweet.read",
+    "tweet.write",
+    "users.read",
+    "offline.access"
+  ],
+  "features": {
+    "post_tweet": true,
+    "get_mentions": true,
+    "search_tweets": true,
+    "get_analytics": true
+  },
+  "setup_instructions": {
+    "step1": "Apply for Twitter Developer account at developer.twitter.com",
+    "step2": "Create a new Project and App",
+    "step3": "Generate API Key and Secret (Consumer Keys)",
+    "step4": "Generate Access Token and Secret",
+    "step5": "Generate Bearer Token for read operations",
+    "step6": "Set all credentials in this config and set mock_mode to false"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "access_token": "",
+  "instagram_account_id": "",
+  "mock_mode": true,
+  "description": "Instagram Graph API v19.0 configuration (via Facebook Business)",
+  "api_version": "v19.0",
+  "requirements": {
+    "facebook_business_account": true,
+    "instagram_professional_account": true,
+    "page_access_token": true
+  },
+  "permissions": [
+    "instagram_basic",
+    "instagram_content_publish",
+    "pages_show_list"
+  ],
+  "setup_instructions": {
+    "step1": "Convert Instagram to Professional/Business account",
+    "step2": "Connect Instagram to Facebook Page",
+    "step3": "Create Facebook Developer App",
+    "step4": "Generate Page Access Token with Instagram permissions",
+    "step5": "Get Instagram Account ID via Graph API",
+    "step6": "Set access_token and instagram_account_id in this config"
+  }
+}

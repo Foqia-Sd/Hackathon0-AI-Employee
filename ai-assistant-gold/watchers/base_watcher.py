@@ -3,6 +3,7 @@ Generic watcher base class for the Silver-tier Functional AI Assistant
 """
 
 import abc
+import sys
 import time
 import threading
 from datetime import datetime
@@ -10,8 +11,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Callable
 from dataclasses import dataclass
 
-from ..models import Item
-from ..vault_manager import VaultManager
+# Support running from root directory
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from models import Item
+from vault_manager import VaultManager
 
 
 @dataclass

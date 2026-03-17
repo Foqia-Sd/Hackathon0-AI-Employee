@@ -3,11 +3,47 @@ Plan Generator Skill for documenting AI decision-making and planning
 """
 
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Dict
-from ..models.plan import Plan, PlanStep, PlanStatus, PlanStepStatus
-from ..vault_manager import VaultManager
+
+# Support running from root directory
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from vault_manager import VaultManager
+
+# Plan models fallback
+try:
+    from src.ai_assistant_silver.models.plan import Plan, PlanStep, PlanStatus, PlanStepStatus
+except ImportError:
+    # Define minimal fallback classes
+    from dataclasses import dataclass
+    from typing import List
+    
+    @dataclass
+    class PlanStep:
+        description: str
+        status: str = "pending"
+    
+    @dataclass
+    class Plan:
+        goal: str
+        description: str = ""
+        steps: List[PlanStep] = None
+        status: str = "draft"
+        tags: List[str] = None
+        
+        def __post_init__(self):
+            if self.steps is None:
+                self.steps = []
+            if self.tags is None:
+                self.tags = []
+    
+    PlanStatus = str
+    PlanStepStatus = str
 
 
 class PlanGeneratorSkill:

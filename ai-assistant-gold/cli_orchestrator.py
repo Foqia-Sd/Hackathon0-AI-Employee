@@ -217,6 +217,7 @@ class WatcherRunner:
             "facebook_watcher.py",
             "instagram_watcher.py",
             "twitter_watcher.py",
+            "odoo_watcher.py",
         ]
 
         for watcher in watcher_files:
@@ -477,6 +478,77 @@ class Orchestrator:
             logger.error(f"Odoo summary failed: {e}")
             return False
 
+    def run_facebook_watcher(self, test_mode: bool = False) -> bool:
+        """Run Facebook watcher to collect page activity."""
+        logger.info("Running Facebook watcher...")
+        self.vault.ensure_dirs()
+
+        try:
+            from watchers.facebook_watcher import FacebookWatcher
+            watcher = FacebookWatcher(self.vault, self.config.get("facebook", {"mock_mode": True}))
+            result = watcher.watch_once()
+            logger.info(f"Facebook watcher result: {result.message}")
+            logger.info(f"Items collected: {len(result.items)}")
+            return result.success
+        except Exception as e:
+            logger.error(f"Facebook watcher failed: {e}")
+            return False
+
+    def run_odoo_watcher(self, test_mode: bool = False) -> bool:
+        """Run Odoo watcher to collect accounting events."""
+        logger.info("Running Odoo watcher...")
+        self.vault.ensure_dirs()
+
+        try:
+            from watchers.odoo_watcher import OdooWatcher
+            watcher = OdooWatcher(self.vault, self.config.get("odoo", {"mock_mode": True}))
+            result = watcher.watch_once()
+            logger.info(f"Odoo watcher result: {result.message}")
+            logger.info(f"Items collected: {len(result.items)}")
+            return result.success
+        except Exception as e:
+            logger.error(f"Odoo watcher failed: {e}")
+            return False
+
+    def run_all_gold_watchers(self, test_mode: bool = False) -> bool:
+        """Run all Gold Tier watchers (Facebook, Odoo)."""
+        logger.info("Running all Gold Tier watchers...")
+        self.vault.ensure_dirs()
+
+        results = []
+
+        # Run Facebook watcher
+        results.append(self.run_facebook_watcher(test_mode))
+
+        # Run Odoo watcher
+        results.append(self.run_odoo_watcher(test_mode))
+
+        # Run Instagram watcher
+        try:
+            from watchers.instagram_watcher import InstagramWatcher
+            watcher = InstagramWatcher(self.vault, self.config.get("instagram", {"mock_mode": True}))
+            result = watcher.watch_once()
+            logger.info(f"Instagram watcher result: {result.message}")
+            results.append(result.success)
+        except Exception as e:
+            logger.error(f"Instagram watcher failed: {e}")
+            results.append(False)
+
+        # Run Twitter watcher
+        try:
+            from watchers.twitter_watcher import TwitterWatcher
+            watcher = TwitterWatcher(self.vault, self.config.get("twitter", {"mock_mode": True}))
+            result = watcher.watch_once()
+            logger.info(f"Twitter watcher result: {result.message}")
+            results.append(result.success)
+        except Exception as e:
+            logger.error(f"Twitter watcher failed: {e}")
+            results.append(False)
+
+        success_count = sum(results)
+        logger.info(f"Gold Tier watchers complete: {success_count}/{len(results)} successful")
+        return all(results)
+
 
 def main():
     """Main entry point"""
@@ -494,6 +566,9 @@ Examples:
   python cli_orchestrator.py --ralph-loop "Draft a LinkedIn post about our week"
   python cli_orchestrator.py --post-social "Hello from AI!"  Post to all platforms
   python cli_orchestrator.py --odoo-summary             Pull Odoo financial summary
+  python cli_orchestrator.py --facebook-watcher         Run Facebook watcher
+  python cli_orchestrator.py --odoo-watcher             Run Odoo watcher
+  python cli_orchestrator.py --gold-watchers            Run all Gold Tier watchers
         """
     )
 
@@ -563,6 +638,21 @@ Examples:
         action="store_true",
         help="Pull Odoo financial summary to vault/Accounting/"
     )
+    parser.add_argument(
+        "--facebook-watcher",
+        action="store_true",
+        help="Run Facebook watcher to collect page activity"
+    )
+    parser.add_argument(
+        "--odoo-watcher",
+        action="store_true",
+        help="Run Odoo watcher to collect accounting events"
+    )
+    parser.add_argument(
+        "--gold-watchers",
+        action="store_true",
+        help="Run all Gold Tier watchers (Facebook, Instagram, Twitter, Odoo)"
+    )
 
     args = parser.parse_args()
 
@@ -605,6 +695,18 @@ Examples:
 
     if args.odoo_summary:
         success = orchestrator.run_odoo_summary()
+        return 0 if success else 1
+
+    if args.facebook_watcher:
+        success = orchestrator.run_facebook_watcher(test_mode=args.test)
+        return 0 if success else 1
+
+    if args.odoo_watcher:
+        success = orchestrator.run_odoo_watcher(test_mode=args.test)
+        return 0 if success else 1
+
+    if args.gold_watchers:
+        success = orchestrator.run_all_gold_watchers(test_mode=args.test)
         return 0 if success else 1
 
     # Default: show help
